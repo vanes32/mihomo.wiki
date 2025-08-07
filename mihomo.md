@@ -164,10 +164,10 @@ proxy-groups:
   - name: cloudflare
     type: select
     proxies:
-      - GLOBAL
+      - DIRECT
       - ⛓️‍💥byedpi
       # - warp
-      - DIRECT
+      - GLOBAL
 
   - name: telegram
     type: select
