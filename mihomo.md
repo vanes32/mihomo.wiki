@@ -39,7 +39,7 @@
 ```
 8: Создаём контейнеры byedpi и mihomo:
 ```
-/container add interface=veth1 logging=yes mounts=mihomo root-dir=containers/mihomo start-on-boot=yes workdir=/ remote-image=registry-1.docker.io/vanes32/mihomo_nonft:1.19.12
+/container add interface=veth1 logging=yes mounts=mihomo root-dir=containers/mihomo start-on-boot=yes workdir=/ remote-image=ghcr.io/vanes32/mihomo/mihomo:latest
 /container add cmd="-Kt,h -s0+s -s3+s -s6+s -s9+s -s12+s -s15+s -s20+s -s30+s -An -Ku -a5 -An" dns=10.10.10.1 interface=veth2 logging=yes root-dir=containers/byedpi start-on-boot=yes workdir=/ remote-image="registry-1.docker.io/wiktorbgu/byedpi-mikrotik:latest"
 ```
 9: Назначаем контейнер dns-сервером для всех dhcp клиентов:
@@ -66,8 +66,10 @@ ip/firewall/filter/add place-before=[find comment="defconf: drop all not coming 
 ```
 
 # Конфигурация mihomo:
-13: Отредактируем конфиг-файл mihomo /mihomo/config/config.yaml:
-- Пример конфигурации. Изучаем https://wiki.metacubex.one/ru/config/ и настраиваем под себя.
+13: Отредактируем конфиг-файл mihomo /mihomo/config/config.yaml. Изучаем https://wiki.metacubex.one/ru/config/ и настраиваем под себя.
+<details>
+<summary> Пример конфигурации с с использованием встроенных списков GEOIP/GEOSITE.</summary>
+
 ```
 log-level: warning
 profile:
@@ -80,8 +82,8 @@ ipv6: false
 unified-delay: true
 
 proxy-providers:
-  sub:
-    url: "https://xxxx" # Ссылка на подписку (Для примера)
+  sub: # Провайдер подписок
+    url: "https://xxxx" # Ссылка на подписку с прокси
     type: http
     interval: 86400
     proxy: DIRECT
@@ -91,7 +93,7 @@ proxy-providers:
         url: "https://www.gstatic.com/generate_204",
         interval: 86400,
       }
-  links:
+  links: # Провайдер ссылок
     type: file
     path: links.yaml # Файл со ссылками типа vless://.. ss://.., находится в директории конфига mihomo. Одна стройчка - одна ссылка.
     health-check:
@@ -108,41 +110,41 @@ proxies:
     server: 10.10.10.3 # адрес контейнера byedpi
     port: 1080 # socks5 порт
     udp: true
-
-  - name: "warp" # AWG интерфейс до warp (Для примера)
-    type: wireguard
-    private-key: xxxx
-    server: engage.cloudflareclient.com
-    port: 2408
-    ip: 172.16.0.2/32
-    mtu: 1280
-    public-key: xxxx
-    allowed-ips: ['0.0.0.0/0']
-    udp: true
-    amnezia-wg-option:
-        jc: 5
-        jmin: 500
-        jmax: 501
-      # s1: 30
-      # s2: 40
-      # h1: 123456
-      # h2: 67543
-      # h4: 32345
-      # h3: 123123
+  
+  # - name: "warp" # AWG интерфейс до warp (Для примера)
+  #   type: wireguard
+  #   private-key: xxxx
+  #   server: engage.cloudflareclient.com
+  #   port: 2408
+  #   ip: 172.16.0.2/32
+  #   mtu: 1280
+  #   public-key: xxxx
+  #   allowed-ips: ['0.0.0.0/0']
+  #   udp: true
+  #   amnezia-wg-option:
+  #       jc: 5
+  #       jmin: 500
+  #       jmax: 501
+  #     # s1: 30
+  #     # s2: 40
+  #     # h1: 123456
+  #     # h2: 67543
+  #     # h4: 32345
+  #     # h3: 123123
 
 proxy-groups:
-  - name: PROXY
+  - name: GLOBAL
     type: select
     exclude-filter: "🇷🇺"
     use:
-      - sub
-      - links
+      - sub # Провайдер подписок
+      - links # Провайдер ссылок
 
   - name: YouTube
     type: select
     proxies:
-      - PROXY
-      - warp
+      - GLOBAL
+      # - warp
       - ⛓️‍💥byedpi
       - DIRECT
     filter: "🇷🇺"
@@ -153,38 +155,27 @@ proxy-groups:
   - name: Discord
     type: select
     proxies:
-      - PROXY
-      - warp
+      - GLOBAL
       - ⛓️‍💥byedpi
+      # - warp
       - DIRECT
-    filter: "🇷🇺"
-    use:
-      - sub
-      - links
+
 
   - name: cloudflare
     type: select
     proxies:
-      - DIRECT
-      - PROXY
-      - warp
+      - GLOBAL
       - ⛓️‍💥byedpi
-    filter: "🇷🇺"
-    use:
-      - sub
-      - links
+      # - warp
+      - DIRECT
 
   - name: telegram
     type: select
     proxies:
       - DIRECT
-      - PROXY
-      - warp
+      - GLOBAL
       - ⛓️‍💥byedpi
-    filter: "🇷🇺"
-    use:
-      - sub
-      - links
+      # - warp
 
   - name: quic # Блокируем или пропускаем quic
     type: select
@@ -207,17 +198,17 @@ dns:
   fake-ip-range: 198.18.0.1/15
   fake-ip-filter-mode: whitelist
   fake-ip-filter:
-    - "RULE-SET:youtube"
-    - "RULE-SET:x"
-    - "RULE-SET:instagram"
-    - "RULE-SET:facebook"
-    - "RULE-SET:netflix"
-    - "RULE-SET:openai"
-    - "RULE-SET:discord"
-    - "RULE-SET:tmdb"
-    - "RULE-SET:intel"
-    - "RULE-SET:google-deepmind"
-    - "RULE-SET:medium"
+    - "GEOSITE:youtube"
+    - "GEOSITE:x"
+    - "GEOSITE:instagram"
+    - "GEOSITE:facebook"
+    - "GEOSITE:netflix"
+    - "GEOSITE:openai"
+    - "GEOSITE:discord"
+    - "GEOSITE:tmdb"
+    - "GEOSITE:intel"
+    - "GEOSITE:google-deepmind"
+    - "GEOSITE:medium"
     - "+.2ip.io"
     - "+.browserleaks.com"
     - "+.kinozal.tv"
@@ -233,7 +224,7 @@ dns:
     - "+.ntc.party"
     - "+.remna.st"
   nameserver-policy:
-    "rule-set:category-gov-ru":
+    "GEOSITE:category-gov-ru":
       - tls://77.88.8.8
 
 listeners:
@@ -250,134 +241,58 @@ listeners:
       - 198.19.0.1/30
 
 rules:
+# QUIC
   - AND,((NETWORK,udp),(DST-PORT,443)),quic
 
-  - DOMAIN,proactivebackend-pa.googleapis.com,DIRECT
+# Отдельные домены
+  - DOMAIN-SUFFIX,2ip.io,GLOBAL
+  - DOMAIN-SUFFIX,browserleaks.com,GLOBAL
+  - DOMAIN-SUFFIX,kinozal.tv,GLOBAL
+  - DOMAIN-SUFFIX,rutracker.org,GLOBAL
+  - DOMAIN-SUFFIX,rutracker.cc,GLOBAL
+  - DOMAIN-SUFFIX,nnmclub.to,GLOBAL
+  - DOMAIN-SUFFIX,rutor.org,GLOBAL
+  - DOMAIN-SUFFIX,ntc.party,GLOBAL
+  - DOMAIN-SUFFIX,remna.st,GLOBAL
+  - DOMAIN-SUFFIX,servarr.com,GLOBAL
+  - DOMAIN-SUFFIX,prowlarr.com,GLOBAL
+  - DOMAIN-SUFFIX,clamav.net,GLOBAL
+  - DOMAIN-SUFFIX,strava.com,GLOBAL
+  - DOMAIN-SUFFIX,veeam.com,GLOBAL
 
-  - DOMAIN-SUFFIX,2ip.io,PROXY
-  - DOMAIN-SUFFIX,browserleaks.com,PROXY
+# Рулсэты
+  - GEOSITE,tmdb,GLOBAL
+  - GEOSITE,medium,GLOBAL
+  - GEOSITE,intel,GLOBAL
+  - GEOSITE,netflix,GLOBAL
+  - GEOSITE,openai,GLOBAL
+  - GEOSITE,google-deepmind,GLOBAL
+  - GEOSITE,x,GLOBAL
+  - GEOSITE,facebook,GLOBAL
+  - GEOSITE,instagram,GLOBAL
 
-  - RULE-SET,youtube,YouTube
-
-  - RULE-SET,tmdb,PROXY
-  - RULE-SET,medium,PROXY
-  - RULE-SET,intel,PROXY
-  - RULE-SET,netflix,PROXY
-  - RULE-SET,openai,PROXY
-  - RULE-SET,google-deepmind,PROXY
-  - DOMAIN-SUFFIX,servarr.com,PROXY
-  - DOMAIN-SUFFIX,prowlarr.com,PROXY
-  - DOMAIN-SUFFIX,clamav.net,PROXY
-  - DOMAIN-SUFFIX,strava.com,PROXY
-  - DOMAIN-SUFFIX,veeam.com,PROXY
-
-  - RULE-SET,x,PROXY
-  - RULE-SET,facebook,PROXY
-  - RULE-SET,instagram,PROXY
-  - DOMAIN-SUFFIX,kinozal.tv,PROXY
-  - DOMAIN-SUFFIX,rutracker.org,PROXY
-  - DOMAIN-SUFFIX,rutracker.cc,PROXY
-  - DOMAIN-SUFFIX,nnmclub.to,PROXY
-  - DOMAIN-SUFFIX,rutor.org,PROXY
-  - DOMAIN-SUFFIX,ntc.party,PROXY
-  - DOMAIN-SUFFIX,remna.st,PROXY
+# Youtube
+  - GEOSITE,youtube,YouTube
 
 # Discord
-  - RULE-SET,discord,Discord
+  - GEOSITE,discord,Discord
   - AND,((RULE-SET,discord_voice),(NETWORK,UDP),(DST-PORT,50000-50050)),Discord
 
-# Cloudflare
-  - RULE-SET,cloudflare,cloudflare
-
 # Telegram
-  - OR,((RULE-SET,telegram-cidr),(RULE-SET,telegram-domains)),telegram
+  - OR,((GEOIP,telegram),(GEOSITE,telegram)),telegram
+
+# Cloudflare
+  - GEOIP,cloudflare,cloudflare
 
 rule-providers:
-  facebook:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/facebook.mrs"
-  instagram:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/instagram.mrs"
-  x:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/x.mrs"
-  netflix:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/netflix.mrs"
-  openai:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/openai.mrs"
-  discord:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/discord.mrs"
-  tmdb:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/tmdb.mrs"
-  medium:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/medium.mrs"
-  youtube:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/youtube.mrs"
-  intel:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/intel.mrs"
-  google-deepmind:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/google-deepmind.mrs"
   discord_voice:
     type: http
     behavior: classical
     format: text
     url: "https://iplist.opencck.org/?format=clashx&data=cidr4&site=discord.gg"
-
-  cloudflare:
-    type: http
-    behavior: ipcidr
-    format: text
-    url: "https://www.cloudflare.com/ips-v4/"
-
-  telegram-cidr:
-    type: http
-    behavior: ipcidr
-    format: text
-    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geoip/telegram.list"
-
-  telegram-domains: # Для web-клиента
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/telegram.mrs"
-
-  category-gov-ru:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/category-gov-ru.mrs"
 ```
+</details>
+
 # Encrypted Client Hello (ECH)
 Иногда сайты с включенной технологией ECH перестают открываться, но если отключить/сломать эту технологию, то сайты начинают работать. К сожалению mihomo не умеет фильтровать dns запросы по типу записей (или я не понял как это делается). Эта технология работает через dns запросы и файрвол routeros может такие запросы ловить и дропать.
 ```
