@@ -437,29 +437,47 @@ add action=mark-connection chain=prerouting comment="discord voice to mihomo" co
 1. Создадим скрипт который создаст адрес-лист из подсетей cloudflare:
 ```
 /system script
-add dont-require-permissions=no name=cloudflare policy=ftp,reboot,read,write,policy,test,password,sniff,sensitive,romon source="/ip firewall address-list remove [find list=cloudflare]\r\
-    \n/tool fetch url=\"https://www.cloudflare.com/ips-v4\" dst-path=\"tmp1/cloudflare.txt\" mode=https\r\
-    \n:local fileName tmp1/cloudflare.txt\r\
-    \n:local fileContent [/file get \$fileName contents]\r\
-    \n:if ([:pick \$fileContent ([:len \$fileContent] - 1)] != \"\\n\") do={\r\
-    \n    :set fileContent \"\$fileContent\\n\"\r\
+add dont-require-permissions=no name=cloudflare owner=vanes policy=ftp,reboot,read,write,policy,test,password,sniff,sensitive,romon source=":local ruleset \"cloudflare\"\r\
+    \n:local addressList \$ruleset\r\
+    \n\r\
+    \n:local url (\"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geoip/\" . \$ruleset . \".list\")\r\
+    \n:local fileName (\"geoip-\" . \$ruleset . \".txt\")\r\
+    \n\r\
+    \n/tool fetch url=\$url dst-path=\$fileName mode=https keep-result=yes\r\
+    \n\r\
+    \n:foreach i in=[/ip firewall address-list find where list=\$addressList and comment=\$ruleset] do={\r\
+    \n    /ip firewall address-list remove \$i\r\
     \n}\r\
-    \n:local start 0\r\
-    \n:local end 0\r\
+    \n\r\
+    \n:local content [/file get \$fileName contents]\r\
     \n:local line \"\"\r\
-    \n:local fileLength [:len \$fileContent]\r\
-    \n:while (\$start < \$fileLength) do={\r\
-    \n    :set end [:find \$fileContent \"\\n\" \$start]\r\
-    \n    :if (\$end = -1) do={\r\
-    \n        :set end \$fileLength\r\
+    \n:local char \"\"\r\
+    \n:local length [:len \$content]\r\
+    \n:local i 0\r\
+    \n\r\
+    \n:while (\$i < \$length) do={\r\
+    \n    :set char [:pick \$content \$i (\$i + 1)]\r\
+    \n\r\
+    \n    :if (\$char = \"\\r\") do={} else={\r\
+    \n        :if (\$char = \"\\n\") do={\r\
+    \n\r\
+    \n            :if (([:len \$line] > 0) && ([:pick \$line 0 1] != \"#\") && ([:find \$line \":\"] = [:nothing])) do={\r\
+    \n                /ip firewall address-list add address=\$line list=\$addressList comment=\$ruleset\r\
+    \n            }\r\
+    \n\r\
+    \n            :set line \"\"\r\
+    \n        } else={\r\
+    \n            :set line (\$line . \$char)\r\
+    \n        }\r\
     \n    }\r\
     \n\r\
-    \n    :set line [:pick \$fileContent \$start \$end]\r\
-    \n    :set start (\$end + 1)\r\
-    \n    :if (\$line != \"\" && [:len \$line] > 0) do={\r\
-    \n        /ip firewall address-list add list=cloudflare address=\$line comment=\"cloudflare\"\r\
-    \n    }\r\
+    \n    :set i (\$i + 1)\r\
     \n}\r\
+    \n\r\
+    \n:if (([:len \$line] > 0) && ([:pick \$line 0 1] != \"#\") && ([:find \$line \":\"] = [:nothing])) do={\r\
+    \n    /ip firewall address-list add address=\$line list=\$addressList comment=\$ruleset\r\
+    \n}\r\
+    \n\r\
     \n/file remove \$fileName\r\
     \n"
 ```
@@ -483,13 +501,17 @@ add action=mark-connection chain=prerouting comment="cloudflare to_mihomo" conne
 1. Скрипт создающий address-list с подсетями telegram
 ```
 /system script
-add dont-require-permissions=no name=telegram policy=ftp,reboot,read,write,policy,test,password,sniff,sensitive,romon source=":local ruleset \"telegram\"\r\
+add dont-require-permissions=no name=telegram owner=vanes policy=ftp,reboot,read,write,policy,test,password,sniff,sensitive,romon source=":local ruleset \"telegram\"\r\
     \n:local addressList \$ruleset\r\
     \n\r\
     \n:local url (\"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geoip/\" . \$ruleset . \".list\")\r\
     \n:local fileName (\"geoip-\" . \$ruleset . \".txt\")\r\
     \n\r\
     \n/tool fetch url=\$url dst-path=\$fileName mode=https keep-result=yes\r\
+    \n\r\
+    \n:foreach i in=[/ip firewall address-list find where list=\$addressList and comment=\$ruleset] do={\r\
+    \n    /ip firewall address-list remove \$i\r\
+    \n}\r\
     \n\r\
     \n:local content [/file get \$fileName contents]\r\
     \n:local line \"\"\r\
