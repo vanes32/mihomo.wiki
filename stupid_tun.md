@@ -60,7 +60,7 @@ add dst=/root/.config/mihomo/awg name=awg src=/awg
 8: Создаём контейнер:
 ```
 /container
-add envlist=mihomo interface=veth1 logging=yes mounts=awg start-on-boot=yes remote-image=registry-1.docker.io/vanes32/mihomo_stupid_tun:1.19.12
+add envlist=mihomo interface=veth1 logging=yes mounts=awg start-on-boot=yes remote-image=ghrc.io/vanes32/mihomo/mihomo_stupid_tun:1.19.12
 ```
 9: Создадим таблицу маршрутизации и маршрут этой таблицы в контейнер:
 ```
