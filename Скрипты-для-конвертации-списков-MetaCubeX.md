@@ -85,6 +85,7 @@
 
 <details>
 <summary>Скрипт Geoip</summary>
+
 ```
 :local ruleset "telegram"
 :local addressList $ruleset
