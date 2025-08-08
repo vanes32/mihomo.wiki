@@ -1,3 +1,6 @@
+## Общее описание контейнеров:
+RouterOS не поддерживает nftables, контейнеры собраны на базе alpine linux 3.18 где по умолчанию используется iptables-legacy, это необходимо для работы переменной auto-redirect: true на tun интерфейсе, которая сильно ускоряет обработку tcp трафика. Установлена переменная окружения DISABLE_NFTABLES=1 для mihomo отключающая nftables.
+#
 # [stupid_tun](https://github.com/users/vanes32/packages/container/package/mihomo%2Fstupid_tun) - настраивается переменными env
 <details>
 <summary>Особенности</summary>
