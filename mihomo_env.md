@@ -72,7 +72,7 @@ add forward-to=fakeip match-subdomain=yes name=showip.net type=FWD
 ```
 
 # Скрипт-генератор списков в DNS-static:
-- Скрипт скачивает с гитхаба нужный рулсэт и конвертирует его в записи DNS-static. Название нужного рулсэт выбираем по ссылке https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geosite и вставляем в переменную "ruleset" скрипта.
+- Скрипт скачивает с гитхаба нужные рулсэты и конвертирует из в записи DNS-static. Название нужных рулсэтов выбираем по ссылке https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geosite и вставляем в переменную "rulesetList" скрипта.
 ```
 :local rulesetList {"youtube";"google-deepmind";}
 :local addressList ""
