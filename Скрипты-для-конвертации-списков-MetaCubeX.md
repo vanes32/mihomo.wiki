@@ -4,77 +4,87 @@
 <summary>Скрипт Geosite</summary>
 
 ```
-:local ruleset "openai"
+:local rulesetList {"openai";"telegram";"youtube"}
 :local addressList "to_mihomo"
 :local forwardTo "google"
 
-:local url ("https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/" . $ruleset . ".list")
-:local fileName ("ruleset-" . $ruleset . ".txt")
+:local processRuleset do={:local ruleset $1;
 
-/tool fetch url=$url dst-path=$fileName mode=https keep-result=yes
+    :local oldEntries [/ip dns static find where comment=$ruleset]
+    :if ([:len $oldEntries] > 0) do={
+        /ip dns static remove $oldEntries
+    }
 
-:local content [/file get $fileName contents]
-:local line ""
-:local char ""
-:local length [:len $content]
-:local i 0
+    :local url ("https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/" . $ruleset . ".list")
+    :local fileName ("ruleset-" . $ruleset . ".txt")
 
+    /tool fetch url=$url dst-path=$fileName mode=https keep-result=yes
 
-:while ($i < $length) do={
-    :set char [:pick $content $i ($i + 1)]
+    :local content [/file get $fileName contents]
+    :local line ""
+    :local char ""
+    :local length [:len $content]
+    :local i 0
 
-    :if ($char = "\r") do={} else={
-        :if ($char = "\n") do={
+    :while ($i < $length) do={
+        :set char [:pick $content $i ($i + 1)]
 
-            :if (([:len $line] > 0) && ([:pick $line 0 1] != "#")) do={
+        :if ($char = "\r") do={} else={
+            :if ($char = "\n") do={
 
-                :local matchSubdomain "no"
-                :local domainName $line
+                :if (([:len $line] > 0) && ([:pick $line 0 1] != "#")) do={
 
-                :if ([:pick $line 0 1] = "+") do={
-                    :set matchSubdomain "yes"
-                    :set domainName [:pick $line 1 [:len $line]]
+                    :local matchSubdomain "no"
+                    :local domainName $line
 
+                    :if ([:pick $line 0 1] = "+") do={
+                        :set matchSubdomain "yes"
+                        :set domainName [:pick $line 1 [:len $line]]
 
-                    :while ([:len $domainName] > 0 && [:pick $domainName 0 1] = ".") do={
-                        :set domainName [:pick $domainName 1 [:len $domainName]]
+                        :while ([:len $domainName] > 0 && [:pick $domainName 0 1] = ".") do={
+                            :set domainName [:pick $domainName 1 [:len $domainName]]
+                        }
+                    }
+
+                    :if ([:len $domainName] > 0) do={
+                        /ip dns static add address-list=$addressList forward-to=$forwardTo match-subdomain=$matchSubdomain name=$domainName type=FWD comment=$ruleset
                     }
                 }
 
-                :if ([:len $domainName] > 0) do={
-                    /ip dns static add address-list=$addressList forward-to=$forwardTo match-subdomain=$matchSubdomain name=$domainName type=FWD comment=$ruleset
-                }
+                :set line ""
+            } else={
+                :set line ($line . $char)
             }
+        }
 
-            :set line ""
-        } else={
-            :set line ($line . $char)
+        :set i ($i + 1)
+    }
+
+    :if ([:len $line] > 0 && [:pick $line 0 1] != "#") do={
+
+        :local matchSubdomain "no"
+        :local domainName $line
+
+        :if ([:pick $line 0 1] = "+") do={
+            :set matchSubdomain "yes"
+            :set domainName [:pick $line 1 [:len $domainName]]
+
+            :while ([:len $domainName] > 0 && [:pick $domainName 0 1] = ".") do={
+                :set domainName [:pick $domainName 1 [:len $domainName]]
+            }
+        }
+
+        :if ([:len $domainName] > 0) do={
+            /ip dns static add address-list=$addressList forward-to=$forwardTo match-subdomain=$matchSubdomain name=$domainName type=FWD comment=$ruleset
         }
     }
 
-    :set i ($i + 1)
+    /file remove $fileName
 }
 
-:if ([:len $line] > 0 && [:pick $line 0 1] != "#") do={
-
-    :local matchSubdomain "no"
-    :local domainName $line
-
-    :if ([:pick $line 0 1] = "+") do={
-        :set matchSubdomain "yes"
-        :set domainName [:pick $line 1 [:len $line]]
-
-        :while ([:len $domainName] > 0 && [:pick $domainName 0 1] = ".") do={
-            :set domainName [:pick $domainName 1 [:len $domainName]]
-        }
-    }
-
-    :if ([:len $domainName] > 0) do={
-        /ip dns static add address-list=$addressList forward-to=$forwardTo match-subdomain=$matchSubdomain name=$domainName type=FWD comment=$ruleset
-    }
+:foreach r in=$rulesetList do={
+    $processRuleset $r
 }
-
-/file remove $fileName
 ```
 </details>
 
@@ -87,47 +97,56 @@
 <summary>Скрипт Geoip</summary>
 
 ```
-:local ruleset "telegram"
-:local addressList $ruleset
+:local rulesetList {"telegram";"cloudflare"}
 
-:local url ("https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geoip/" . $ruleset . ".list")
-:local fileName ("geoip-" . $ruleset . ".txt")
+:local processGeoIP do={:local ruleset $1;
 
-/tool fetch url=$url dst-path=$fileName mode=https keep-result=yes
+    :local addressList $ruleset
 
-:foreach i in=[/ip firewall address-list find where list=$addressList and comment=$ruleset] do={
-    /ip firewall address-list remove $i
-}
-
-:local content [/file get $fileName contents]
-:local line ""
-:local char ""
-:local length [:len $content]
-:local i 0
-
-:while ($i < $length) do={
-    :set char [:pick $content $i ($i + 1)]
-
-    :if ($char = "\r") do={} else={
-        :if ($char = "\n") do={
-
-            :if (([:len $line] > 0) && ([:pick $line 0 1] != "#") && ([:find $line ":"] = [:nothing])) do={
-                /ip firewall address-list add address=$line list=$addressList comment=$ruleset
-            }
-
-            :set line ""
-        } else={
-            :set line ($line . $char)
-        }
+    :local oldEntries [/ip firewall address-list find where list=$addressList and comment=$ruleset]
+    :if ([:len $oldEntries] > 0) do={
+        /ip firewall address-list remove $oldEntries
     }
 
-    :set i ($i + 1)
+    :local url ("https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geoip/" . $ruleset . ".list")
+    :local fileName ("geoip-" . $ruleset . ".txt")
+
+    /tool fetch url=$url dst-path=$fileName mode=https keep-result=yes
+
+    :local content [/file get $fileName contents]
+    :local line ""
+    :local char ""
+    :local length [:len $content]
+    :local i 0
+
+    :while ($i < $length) do={
+        :set char [:pick $content $i ($i + 1)]
+
+        :if ($char = "\r") do={} else={
+            :if ($char = "\n") do={
+
+                :if (([:len $line] > 0) && ([:pick $line 0 1] != "#") && ([:find $line ":"] = [:nothing])) do={
+                    /ip firewall address-list add address=$line list=$addressList comment=$ruleset
+                }
+
+                :set line ""
+            } else={
+                :set line ($line . $char)
+            }
+        }
+
+        :set i ($i + 1)
+    }
+
+    :if (([:len $line] > 0) && ([:pick $line 0 1] != "#") && ([:find $line ":"] = [:nothing])) do={
+        /ip firewall address-list add address=$line list=$addressList comment=$ruleset
+    }
+
+    /file remove $fileName
 }
 
-:if (([:len $line] > 0) && ([:pick $line 0 1] != "#") && ([:find $line ":"] = [:nothing])) do={
-    /ip firewall address-list add address=$line list=$addressList comment=$ruleset
+:foreach r in=$rulesetList do={
+    $processGeoIP $r
 }
-
-/file remove $fileName
 ```
 </details>
