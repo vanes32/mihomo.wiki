@@ -61,8 +61,6 @@
 - LOG_LEVEL Доступные значения: silent, error, warning, info, debug (по умолчанию warning)
 - LINK№ (LINK1 LINK2 итд)
 - SUB_LINK№ (SUB_LINK1 SUB_LINK2 итд)
-- GROUP_TYPE Доступные значения: select, url-test, fallback (по умолчанию select)
-- GROUP_ORDER Меняет порядок прокси в группе, полезно при использовании GROUP_TYPE=fallback. Доступные значения: links,sub_link№,awg. Например при указании значения links,awg первыми в группе будут прокси добавленные ссылками в порядке добавления, затем AWG. Можно не указывать.
 - INTERVAL Интервал проверки работоспособности прокси. (По умолчанию 120сек). Значение 0 отключает проверку.
 - EXTERNAL_UI_URL (по умолчанию https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip)
 - GROUP (Переменная создаёт отдельную прокси-группу и правило роутинга этой группы. Например GROUP=youtube создаст одноименную прокси-группу куда включит все добавленные прокси и правило роутинга mihomo GEOSITE,youtube,youtube что позволит выбирать в какой прокси отправлять эту групппу. Название групп должно совпадать с [рулсэтами от MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geosite)
