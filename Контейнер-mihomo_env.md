@@ -1,0 +1,158 @@
+# Пример конфигурации роутера:
+
+Контейнер используется как dns-forwarder, отдаёт фейковые адреса из подсети 198.18.0.0/15, так называемые FAKEIP, которые будут перенаправляться в контейнер средствами RouterOS.
+Использавание FAKEIP даёт следующие преимущества:
+  - Не нужно использовать mangle, экономит ресурсы.
+  - Можно использовать fasttrack, экономит ресурсы.
+  - Решается "проблема CDN" когда на одном ip адресе очень много доменов.
+#
+- Пакет containers должен быть установлен и активирован в /system/device-mode. В примере использовался hap ax lite. Версия RouterOS 7.19.4 Mihomo 1.19.12
+- RouterOS сброшена до дефолтной конфигурации (не пустой конфиг).
+
+1: Создадим tmpfs для временных файлов:
+```
+/disk add type=tmpfs tmpfs-max-size=50M
+```
+2: Задаём директорию для временных файлов:
+```
+/container config set tmpdir=/tmp1
+```
+3: Создаём виртуальный интерфейс для контейнера mihomo, назначаем адрес и шлюз:
+```
+/interface veth add address=10.10.10.2/24 gateway=10.10.10.1
+```
+4: Создаём бридж для контейнеров и добавляем в него виртуальные интерфейсы контейнеров:
+```
+/interface bridge add name=dockers
+/interface bridge port add bridge=dockers interface=veth1
+```
+5: Назначаем адрес бридж интерфейсу:
+```
+/ip address add address=10.10.10.1/24 interface=dockers network=10.10.10.0
+```
+6: Создаём переменные с ссылками на прокси/подписки:
+```
+/container envs
+add key=LINK1 name=mihomo value="vless://xxx"
+add key=LINK2 name=mihomo value="vless://xxx"
+add key=GROUP name=mihomo value=youtube,google-deepmind
+```
+7: создаём маунт для конфига AWG: (если требуется добавить AWG в список прокси, то следует поместить конфиг AWG в директорию /awg самого роутера и контейнер сам добавит AWG в список прокси.)
+```
+/container mounts
+add dst=/root/.config/mihomo/awg name=awg src=/awg
+```
+8: Создаём контейнер:
+```
+/container
+add envlist=mihomo interface=veth1 logging=yes mounts=awg start-on-boot=yes remote-image=ghcr.io/vanes32/mihomo/stupid_tun:latest
+```
+9: Создадим маршрут перенаправляющий адреса из подсети FAKEIP в контейнер:
+```
+/ip route
+add disabled=no distance=1 dst-address=198.18.0.0/15 gateway=10.10.10.2
+```
+10: Создадим DNS-forwarder:
+```
+/ip dns forwarders
+add dns-servers=10.10.10.2 name=fakeip verify-doh-cert=no
+```
+11: Увеличим размер DNS кэша чтобы влезало много DNS static записей:
+```
+/ip/dns/set cache-size=4096
+```
+12: Выключим ipv6
+```
+/ipv6/settings/set disable-ipv6=yes
+```
+13: Добавим нужные домены в DNS-static нужными доменами:
+```
+/ip dns static
+add forward-to=fakeip match-subdomain=yes name=showip.net type=FWD
+```
+
+# Скрипт-генератор списков в DNS-static:
+- Скрипт скачивает с гитхаба нужный рулсэт и конвертирует его в записи DNS-static. Название нужного рулсэт выбираем по ссылке https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geosite и вставляем в переменную "ruleset" скрипта.
+```
+:local rulesetList {"youtube";"google-deepmind";}
+:local addressList ""
+:local forwardTo "fakeip"
+
+:local processRuleset do={:local ruleset $1;
+
+    :local oldEntries [/ip dns static find where comment=$ruleset]
+    :if ([:len $oldEntries] > 0) do={
+        /ip dns static remove $oldEntries
+    }
+
+    :local url ("https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/" . $ruleset . ".list")
+    :local fileName ("ruleset-" . $ruleset . ".txt")
+
+    /tool fetch url=$url dst-path=$fileName mode=https keep-result=yes
+
+    :local content [/file get $fileName contents]
+    :local line ""
+    :local char ""
+    :local length [:len $content]
+    :local i 0
+
+    :while ($i < $length) do={
+        :set char [:pick $content $i ($i + 1)]
+
+        :if ($char = "\r") do={} else={
+            :if ($char = "\n") do={
+
+                :if (([:len $line] > 0) && ([:pick $line 0 1] != "#")) do={
+
+                    :local matchSubdomain "no"
+                    :local domainName $line
+
+                    :if ([:pick $line 0 1] = "+") do={
+                        :set matchSubdomain "yes"
+                        :set domainName [:pick $line 1 [:len $line]]
+
+                        :while ([:len $domainName] > 0 && [:pick $domainName 0 1] = ".") do={
+                            :set domainName [:pick $domainName 1 [:len $domainName]]
+                        }
+                    }
+
+                    :if ([:len $domainName] > 0) do={
+                        /ip dns static add address-list=$addressList forward-to=$forwardTo match-subdomain=$matchSubdomain name=$domainName type=FWD comment=$ruleset
+                    }
+                }
+
+                :set line ""
+            } else={
+                :set line ($line . $char)
+            }
+        }
+
+        :set i ($i + 1)
+    }
+
+    :if ([:len $line] > 0 && [:pick $line 0 1] != "#") do={
+
+        :local matchSubdomain "no"
+        :local domainName $line
+
+        :if ([:pick $line 0 1] = "+") do={
+            :set matchSubdomain "yes"
+            :set domainName [:pick $line 1 [:len $domainName]]
+
+            :while ([:len $domainName] > 0 && [:pick $domainName 0 1] = ".") do={
+                :set domainName [:pick $domainName 1 [:len $domainName]]
+            }
+        }
+
+        :if ([:len $domainName] > 0) do={
+            /ip dns static add address-list=$addressList forward-to=$forwardTo match-subdomain=$matchSubdomain name=$domainName type=FWD comment=$ruleset
+        }
+    }
+
+    /file remove $fileName
+}
+
+:foreach r in=$rulesetList do={
+    $processRuleset $r
+}
+```
