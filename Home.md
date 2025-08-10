@@ -1,13 +1,12 @@
 - RouterOS не поддерживает nftables, контейнеры собраны на базе alpine linux 3.18 где по умолчанию используется iptables-legacy, это необходимо для работы переменной auto-redirect на tun интерфейсе, которая сильно ускоряет обработку tcp трафика. Установлена переменная окружения DISABLE_NFTABLES=1 для mihomo отключающая nftables.
 
 ## 1. Контейнер [mihomo](https://github.com/vanes32/mihomo/pkgs/container/mihomo%2Fmihomo). Настраивается через [конфиг-файл](https://wiki.metacubex.one/en/config/)
-### Примеры использования mihomo
+### Пример использования контейнера mihomo
 - [[mihomo]]
 #
 
 ## 2. Контейнер [mihomo_env](https://github.com/users/vanes32/packages/container/package/mihomo%2Fmihomo_env). Настраивается переменными env
-### Примеры использования mihomo_env
-- [[mihomo_env]]
+
 <details>
 <summary>Особенности</summary>
 
@@ -24,13 +23,16 @@
 
 <summary>Доступные переменные</summary>
 
-- LOG_LEVEL Доступные значения: silent, error, warning, info, debug (по умолчанию warning)
-- LINK№ (LINK1 LINK2 итд)
-- SUB_LINK№ (SUB_LINK1 SUB_LINK2 итд)
-- INTERVAL Интервал проверки работоспособности прокси. (По умолчанию 120сек). Значение 0 отключает проверку.
-- EXTERNAL_UI_URL (по умолчанию https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip)
-- GROUP (Переменная создаёт отдельную прокси-группу и правило роутинга этой группы. Например GROUP=youtube создаст одноименную прокси-группу куда включит все добавленные прокси и правило роутинга mihomo GEOSITE,youtube,youtube что позволит выбирать в какой прокси отправлять эту групппу. Название групп должно совпадать с [рулсэтами от MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geosite)
+- **LOG_LEVEL** Доступные значения: silent, error, warning, info, debug (по умолчанию warning)
+- **LINK#** _LINK1 LINK2 итд_
+- **SUB_LINK#** _SUB_LINK1 SUB_LINK2 итд_
+- **INTERVAL** _Интервал проверки работоспособности прокси. (По умолчанию 120сек). Значение 0 отключает проверку._
+- **EXTERNAL_UI_URL** _по умолчанию https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip_
+- **GROUP** _Переменная создаёт отдельную прокси-группу и правило роутинга этой группы. Например GROUP=youtube создаст одноименную прокси-группу куда включит все добавленные прокси и правило роутинга mihomo (GEOSITE,youtube,youtube) что позволит выбирать в какой прокси отправлять эту групппу. Название групп должно совпадать с [рулсэтами от MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geosite_
 
 </details>
+
+### Пример использования контейнера mihomo_env
+- [[mihomo_env]]
 
 ## 4. [Скрипты-для-конвертации-списков-MetaCubeX](https://github.com/vanes32/mihomo/wiki/%D0%A1%D0%BA%D1%80%D0%B8%D0%BF%D1%82%D1%8B-%D0%B4%D0%BB%D1%8F-%D0%BA%D0%BE%D0%BD%D0%B2%D0%B5%D1%80%D1%82%D0%B0%D1%86%D0%B8%D0%B8-%D1%81%D0%BF%D0%B8%D1%81%D0%BA%D0%BE%D0%B2-MetaCubeX)
