@@ -1,5 +1,3 @@
-- RouterOS не поддерживает nftables, контейнеры собраны на базе alpine linux 3.18 где по умолчанию используется iptables-legacy, это необходимо для работы переменной auto-redirect на tun интерфейсе, которая сильно ускоряет обработку tcp трафика. Установлена переменная окружения DISABLE_NFTABLES=1 для mihomo отключающая nftables.
-
 ## 1. Контейнер [mihomo](https://github.com/vanes32/mihomo/pkgs/container/mihomo%2Fmihomo). Настраивается через [конфиг-файл](https://wiki.metacubex.one/en/config/)
 - ### [Пример использования контейнера](https://github.com/vanes32/mihomo/wiki/mihomo)
 #
