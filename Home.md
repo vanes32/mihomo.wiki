@@ -25,7 +25,7 @@
 - **SUB_LINK#** _SUB_LINK1 SUB_LINK2 итд_
 - **INTERVAL** _Интервал проверки работоспособности прокси. (По умолчанию 120сек). Значение 0 отключает проверку._
 - **EXTERNAL_UI_URL** _по умолчанию https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip_
-- **GROUP** _Переменная создаёт отдельную прокси-группу и правило роутинга этой группы. Например GROUP=youtube создаст одноименную прокси-группу куда включит все добавленные прокси и правило роутинга mihomo (GEOSITE,youtube,youtube) что позволит выбирать в какой прокси отправлять эту групппу. Название групп должно совпадать с [рулсэтами от MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geosite_
+- **GROUP** _Переменная создаёт отдельную прокси-группу и правило роутинга этой группы. Например GROUP=youtube создаст одноименную прокси-группу куда включит все добавленные прокси и правило роутинга mihomo (GEOSITE,youtube,youtube) что позволит выбирать в какой прокси отправлять эту групппу. Название групп должно совпадать с [рулсэтами от MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geosite_)
 
 </details>
 
