@@ -77,7 +77,7 @@ add forward-to=fakeip match-subdomain=yes name=showip.net type=FWD
 <summary>Скрипт</summary>
 
 ```
-:local rulesetList {"youtube";"google-deepmind"}
+:local rulesetList {"youtube";"google-deepmind";"openai";"netflix";"intel";"tmdb";"meta";"x"}
 :local addressList ""
 :global forwardTo "fakeip"
 
@@ -114,7 +114,7 @@ add forward-to=fakeip match-subdomain=yes name=showip.net type=FWD
 
                     :if ([:pick $line 0 1] = "+") do={
                         :set matchSubdomain "yes"
-                        :set domainName [:pick $line 1 [:len $line]]
+                        :set domainName [:pick $domainName 1 [:len $domainName]]
 
                         :while ([:len $domainName] > 0 && [:pick $domainName 0 1] = ".") do={
                             :set domainName [:pick $domainName 1 [:len $domainName]]
@@ -122,7 +122,11 @@ add forward-to=fakeip match-subdomain=yes name=showip.net type=FWD
                     }
 
                     :if ([:len $domainName] > 0) do={
-                        /ip dns static add address-list=$addressList forward-to=$forwardTo match-subdomain=$matchSubdomain name=$domainName type=FWD comment=$ruleset
+                        :if ([:len [/ip dns static find where name=$domainName]] = 0) do={
+                            /ip dns static add address-list=$addressList forward-to=$forwardTo match-subdomain=$matchSubdomain name=$domainName type=FWD comment=$ruleset
+                        } else={
+                            :log info ("[SKIP] Дубликат: " . $domainName)
+                        }
                     }
                 }
 
@@ -142,7 +146,7 @@ add forward-to=fakeip match-subdomain=yes name=showip.net type=FWD
 
         :if ([:pick $line 0 1] = "+") do={
             :set matchSubdomain "yes"
-            :set domainName [:pick $line 1 [:len $domainName]]
+            :set domainName [:pick $domainName 1 [:len $domainName]]
 
             :while ([:len $domainName] > 0 && [:pick $domainName 0 1] = ".") do={
                 :set domainName [:pick $domainName 1 [:len $domainName]]
@@ -150,7 +154,11 @@ add forward-to=fakeip match-subdomain=yes name=showip.net type=FWD
         }
 
         :if ([:len $domainName] > 0) do={
-            /ip dns static add address-list=$addressList forward-to=$forwardTo match-subdomain=$matchSubdomain name=$domainName type=FWD comment=$ruleset
+            :if ([:len [/ip dns static find where name=$domainName]] = 0) do={
+                /ip dns static add address-list=$addressList forward-to=$forwardTo match-subdomain=$matchSubdomain name=$domainName type=FWD comment=$ruleset
+            } else={
+                :log info ("[SKIP] duplicate: " . $domainName)
+            }
         }
     }
 
