@@ -9,63 +9,58 @@
 - Пакет containers должен быть установлен и активирован в /system/device-mode. В примере использовался hap ax lite. Версия RouterOS 7.19.4 Mihomo 1.19.12
 - RouterOS сброшена до дефолтной конфигурации (не пустой конфиг).
 
-1: Создадим tmpfs для временных файлов:
 ```
-/disk add type=tmpfs tmpfs-max-size=50M
-```
-2: Задаём директорию для временных файлов:
-```
-/container config set tmpdir=/tmp1
-```
-3: Создаём виртуальный интерфейс для контейнера mihomo, назначаем адрес и шлюз:
+1: Создаём виртуальный интерфейс для контейнера mihomo, назначаем адрес и шлюз:
 ```
 /interface veth add address=10.10.10.2/24 gateway=10.10.10.1
 ```
-4: Создаём бридж для контейнеров и добавляем в него виртуальные интерфейсы контейнеров:
+2: Создаём бридж для контейнеров и добавляем в него виртуальные интерфейсы контейнеров:
 ```
 /interface bridge add name=dockers
 /interface bridge port add bridge=dockers interface=veth1
 ```
-5: Назначаем адрес бридж интерфейсу:
+3: Назначаем адрес бридж интерфейсу:
 ```
 /ip address add address=10.10.10.1/24 interface=dockers network=10.10.10.0
 ```
-6: Создаём переменные с ссылками на прокси/подписки:
+4: Создаём переменные с ссылками на прокси/подписки:
 ```
 /container envs
 add key=LINK1 name=mihomo value="vless://xxx"
 add key=LINK2 name=mihomo value="vless://xxx"
-add key=GROUP name=mihomo value=youtube,google-deepmind
+add key=GROUP name=mihomo value=youtube
+add key=youtube_FILTER name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp"
+add key=GLOBAL_EXCLUDE name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp"
 ```
-7: создаём маунт для конфига AWG: (если требуется добавить AWG в список прокси, то следует поместить конфиг AWG в директорию /awg самого роутера и контейнер сам добавит AWG в список прокси.)
+5: создаём маунт для конфига AWG: (если требуется добавить AWG в список прокси, то следует поместить конфиг AWG в директорию /awg самого роутера и контейнер сам добавит AWG в список прокси.)
 ```
 /container mounts
 add dst=/root/.config/mihomo/awg name=awg src=/awg
 ```
-8: Создаём контейнер:
+6: Создаём контейнер:
 ```
 /container
 add envlist=mihomo interface=veth1 logging=yes mounts=awg start-on-boot=yes remote-image=ghcr.io/vanes32/mihomo/mihomo_env:latest
 ```
-9: Создадим маршрут перенаправляющий адреса из подсети FAKEIP в контейнер:
+7: Создадим маршрут перенаправляющий адреса из подсети FAKEIP в контейнер:
 ```
 /ip route
 add disabled=no distance=1 dst-address=198.18.0.0/15 gateway=10.10.10.2
 ```
-10: Создадим DNS-forwarder:
+8: Создадим DNS-forwarder:
 ```
 /ip dns forwarders
 add dns-servers=10.10.10.2 name=fakeip verify-doh-cert=no
 ```
-11: Увеличим размер DNS кэша чтобы влезало много DNS static записей:
+9: Увеличим размер DNS кэша чтобы влезало много DNS static записей:
 ```
 /ip/dns/set cache-size=4096
 ```
-12: Выключим ipv6
+10: Выключим ipv6
 ```
 /ipv6/settings/set disable-ipv6=yes
 ```
-13: Добавим нужные домены в DNS-static нужными доменами:
+11: Добавим нужные домены в DNS-static нужными доменами:
 ```
 /ip dns static
 add forward-to=fakeip match-subdomain=yes name=showip.net type=FWD
