@@ -1,7 +1,7 @@
 # GEOSITE
-Конвертирует рулсэты с доменами в правила DNS-static FWD
+> 💡 Конвертирует рулсэты с доменами в правила DNS-static FWD
 <details>
-<summary>Скрипт Geosite</summary>
+<summary> 📜 Скрипт Geosite</summary>
 
 ```
 :local rulesetList {"youtube";"google-deepmind"}
@@ -99,9 +99,9 @@
 </details>
 
 # GEOIP
-Конвертирует рулсэты с ip в address-list
+> 💡 Конвертирует рулсэты с ip в address-list>
 <details>
-<summary>Скрипт Geoip</summary>
+<summary>📜 Скрипт Geoip</summary>
 
 ```
 :local rulesetList {"telegram";"cloudflare"}
