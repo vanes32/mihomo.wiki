@@ -20,20 +20,20 @@
 
 <summary>Доступные переменные</summary>
 
-- **LOG_LEVEL** Доступные значения: silent, error, warning, info, debug (по умолчанию warning)
-- **LINK#** _LINK1 LINK2 итд_
-- **SUB_LINK#** _SUB_LINK1 SUB_LINK2 итд_
-- **INTERVAL** _Интервал проверки работоспособности прокси. (По умолчанию 120сек). Значение 0 отключает проверку._
-- **EXTERNAL_UI_URL** _по умолчанию https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip_
-- **GROUP** Переменная создаёт отдельную прокси-группу и правило роутинга этой группы. Например GROUP=youtube создаст одноименную прокси-группу куда включит все добавленные прокси и добавит правило роутинга внутри mihomo (GEOSITE,youtube,youtube) что позволит выбирать в какой прокси отправлять эту групппу. Название групп должно совпадать с [рулсэтами от MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geosite_)
-- **_TYPE** Меняет тип группы, по умолчанию select. Доступные варианты: [select](https://wiki.metacubex.one/ru/config/proxy-groups/select/) [url-test](https://wiki.metacubex.one/ru/config/proxy-groups/url-test/) [fallback](https://wiki.metacubex.one/ru/config/proxy-groups/fallback/).
-  - Пример: GLOBAL_TYPE=url-test поменяет тип группы GLOBAL на url-test.
-  - Пример: youtube_TYPE=fallback поменяет тип группы youtube (добавлена через переменную GROUP) на fallback.
-- **_FILTER** Добавляет опцию [filter](https://wiki.metacubex.one/ru/config/proxy-providers/#filter) на нужную группу.
-  - Пример: Переменная youtube_FILTER=🇷🇺 добавит в группу все прокси у которых в названии есть эмоджи с флагом РФ.
-- **_EXCLUDE** Добавляет опцию [exclude-filter](https://wiki.metacubex.one/ru/config/proxy-providers/#exclude-filter) на нужную группу.
-  - Пример: Переменная GLOBAL_EXCLUDE=🇷🇺 исключит из группы GLOBAL все прокси у которых в названии есть эмоджи с флагом РФ.
-- **_USE** Переменная указывает какие прокси-провайдеры будут использоваться группой и менять их порядок. У контейнера три вида прокси-провайдеров links,sub_link№,awg.
+- `LOG_LEVEL` Доступные значения: silent, error, warning, info, debug (по умолчанию warning)
+- `LINK№` LINK1 LINK2 итд_
+- `SUB_LINK№` SUB_LINK1 SUB_LINK2 итд_
+- `INTERVAL` Интервал проверки работоспособности прокси. (По умолчанию 120сек). Значение 0 отключает проверку._
+- `EXTERNAL_UI_URL` по умолчанию https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip_
+- `GROUP` Переменная создаёт отдельную прокси-группу и правило роутинга этой группы. Например `GROUP=youtube` создаст одноименную прокси-группу куда включит все добавленные прокси и добавит правило роутинга внутри mihomo (GEOSITE,youtube,youtube) что позволит выбирать в какой прокси отправлять эту групппу. Название групп должно совпадать с [рулсэтами от MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geosite_)
+- `имя_группы_TYPE` Меняет тип группы, по умолчанию select. Доступные варианты: [select](https://wiki.metacubex.one/ru/config/proxy-groups/select/) [url-test](https://wiki.metacubex.one/ru/config/proxy-groups/url-test/) [fallback](https://wiki.metacubex.one/ru/config/proxy-groups/fallback/).
+  - Пример: `GLOBAL_TYPE=url-test` поменяет тип у группы GLOBAL на url-test.
+  - Пример: `youtube_TYPE=fallback` поменяет тип группы youtube (добавлена через переменную GROUP) на fallback.
+- `имя_группы_FILTER` Добавляет опцию [filter](https://wiki.metacubex.one/ru/config/proxy-providers/#filter) на нужную группу.
+  - Пример: Переменная `youtube_FILTER=🇷🇺` добавит в группу все прокси у которых в названии есть эмоджи с флагом РФ.
+- `имя_группы_EXCLUDE` Добавляет опцию [exclude-filter](https://wiki.metacubex.one/ru/config/proxy-providers/#exclude-filter) на нужную группу.
+  - Пример: Переменная `GLOBAL_EXCLUDE=🇷🇺` исключит из группы GLOBAL все прокси у которых в названии есть эмоджи с флагом РФ. эмоджи без проблем добавляются через новый winbox
+- `имя_группы_USE` Переменная указывает какие прокси-провайдеры будут использоваться группой и менять их порядок. У контейнера три вида прокси-провайдеров links,sub_link№,awg.
   - Пример: GLOBAL_USE=links,sub_link1 означает что первыми в группу GLOBAL будут добавлены прокси из ссылок (провайдер links), затем прокси из подписки (провайдер sub_link1), awg добавлен не будет.
 
 </details>
