@@ -65,16 +65,16 @@ add dns-servers=10.10.10.2 name=fakeip verify-doh-cert=no
 ```
 /ipv6/settings/set disable-ipv6=yes
 ```
-11: Добавим нужные домены в DNS-static нужными доменами:
+11: Добавим нужные домены в DNS-static:
 ```
 /ip dns static
 add forward-to=fakeip match-subdomain=yes name=showip.net type=FWD
 ```
 
 # Скрипт-генератор списков в DNS-static:
-- Скрипт скачивает с гитхаба нужные рулсэты и конвертирует из в записи DNS-static. Название нужных рулсэтов выбираем по ссылке https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geosite и вставляем в переменную "rulesetList" скрипта.
+> 💡 Скрипт скачивает с гитхаба нужные рулсэты и конвертирует из в записи DNS-static. Название нужных рулсэтов выбираем по ссылке https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geosite и вставляем в переменную "rulesetList" скрипта.
 <details>
-<summary>Скрипт</summary>
+<summary> 📜 Скрипт</summary>
 
 ```
 :local rulesetList {"youtube";"google-deepmind";"openai";"netflix";"intel";"tmdb";"meta";"x"}
