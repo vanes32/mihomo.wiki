@@ -32,7 +32,7 @@ add key=GROUP name=mihomo value=youtube
 add key=youtube_FILTER name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp"
 add key=GLOBAL_EXCLUDE name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp"
 ```
-> `тут используется регулярное выражение с emoji 🇷🇺|warp, новый winbox отлично понимает emoji`
+> `тут используется регулярное выражение с emoji флага РФ 🇷🇺|warp, новый winbox отлично понимает emoji, старый не понимает`
 
 5: создаём маунт для конфига AWG: (если требуется добавить AWG в список прокси, то следует поместить конфиг AWG в директорию /awg самого роутера и контейнер сам добавит AWG в список прокси.)
 ```
