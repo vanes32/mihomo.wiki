@@ -24,8 +24,9 @@
 - `LOG_LEVEL` Доступные значения: silent, error, warning, info, debug (по умолчанию warning)
 - `LINK№` LINK1 LINK2 итд_
 - `SUB_LINK№` SUB_LINK1 SUB_LINK2 итд_
-- `INTERVAL` Интервал проверки работоспособности прокси. (По умолчанию 120сек). Значение 0 отключает проверку._
-- `EXTERNAL_UI_URL` по умолчанию https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip_
+- `INTERVAL` Интервал проверки работоспособности прокси. (По умолчанию 120сек). Значение 0 отключает проверку.
+- `EXTERNAL_UI_URL` по умолчанию https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip
+  - Альтернатива: https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip
 - `GROUP` Переменная создаёт отдельную прокси-группу и правило роутинга этой группы. 
   - Пример `GROUP=YOUTUBE,TELEGRAM` создаст одноименные прокси-группы куда включит все добавленные прокси и добавит правила роутинга внутри mihomo (GEOSITE,YOUTUBE,YOUTUBE и GEOSITE,TELEGRAM,telegram) что позволит выбирать в какой прокси отправлять эти групппы. Название групп должно совпадать с [рулсэтами доменов от MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geosite)
 - `_TYPE` Меняет тип группы, по умолчанию select. Доступные варианты: [select](https://wiki.metacubex.one/ru/config/proxy-groups/select/) [url-test](https://wiki.metacubex.one/ru/config/proxy-groups/url-test/) [fallback](https://wiki.metacubex.one/ru/config/proxy-groups/fallback/).
