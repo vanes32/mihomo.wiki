@@ -105,7 +105,7 @@ add forward-to=fakeip match-subdomain=yes name=showip.net type=FWD
 ```
 /system script
 add dont-require-permissions=no name=geosite source=":local rulesetList {\"youtube\";\"google-deepmind\";\"openai\";\"netf\
-    lix\";\"intel\";\"tmdb\";\"meta\";\"x\";\"telegram\"}\r\
+    lix\";\"intel\";\"tmdb\";\"meta\";\"x\";\"telegram\";\"discord\"}\r\
     \n:local addressList \"\"\r\
     \n:global forwardTo \"fakeip\"\r\
     \n\r\
