@@ -208,7 +208,7 @@ add interval=7d name=geosite on-event=geosite start-time=startup
 # Encrypted Client Hello (ECH)
 Иногда сайты с включенной технологией ECH перестают открываться, но если отключить/сломать эту технологию, то сайты начинают работать. К сожалению mihomo не умеет фильтровать dns запросы по типу записей (или я не понял как это делается). Эта технология работает через dns запросы и файрвол routeros может такие запросы ловить и дропать.
 ```
-/ip/firewall/filter/add action=drop chain=forward comment="drop dns type65" content="\00A\00\01" disabled=no dst-address=10.10.10.2 dst-port=53 in-interface-list=LAN protocol=udp place-before=[find comment="defconf: drop all from WAN not DSTNATed"]
+/ip/firewall/filter/add action=drop chain=input comment="drop dns type65" content="\00A\00\01" disabled=no dst-address=192.168.88.1 dst-port=53 in-interface-list=LAN protocol=udp place-before=[find comment="defconf: drop all not coming from LAN"]
 ```
 После добавления такого правила ECH перестаёт работать. Автор методики @Medium_csgo
 
