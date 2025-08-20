@@ -70,11 +70,7 @@ add dns-servers=10.10.10.2 name=fakeip verify-doh-cert=no
 ```
 /ip/dns/set cache-size=4096
 ```
-10: Выключим ipv6:
-```
-/ipv6/settings/set disable-ipv6=yes
-```
-11: Включим DOH на роутере, его будет использовать сам роутер и byedpi-контейнер.
+10: Включим DOH на роутере, его будет использовать сам роутер и byedpi-контейнер.
 ```
 /ip/dns/set use-doh-server=https://dns.google/dns-query verify-doh-cert=yes allow-remote-requests=yes
 ```
@@ -82,15 +78,15 @@ add dns-servers=10.10.10.2 name=fakeip verify-doh-cert=no
 ```
 /certificate/settings/set builtin-trust-anchors=trusted
 ```
-12: Разрешим контейнерам доступ к dns самого роутера
+11: Разрешим контейнерам доступ к dns самого роутера
 ```
 /ip/firewall/filter/add place-before=[find comment="defconf: drop all not coming from LAN"] chain=input in-interface=dockers protocol=udp dst-port=53 action=accept comment="dockers dns"
 ```
-13: Выключим ipv6
+12: Выключим ipv6
 ```
 /ipv6/settings/set disable-ipv6=yes
 ```
-14: Добавим нужные домены в DNS-static:
+13: Добавим нужные домены в DNS-static:
 ```
 /ip dns static
 add forward-to=fakeip match-subdomain=yes name=showip.net type=FWD
