@@ -1,8 +1,8 @@
-## 1.📦 Контейнер [mihomo](https://github.com/vanes32/mihomo/pkgs/container/mihomo%2Fmihomo). Настраивается через [конфиг-файл](https://wiki.metacubex.one/en/config/)
-### [ :beginner: Пример использования контейнера](https://github.com/vanes32/mihomo/wiki/mihomo)
+## 📦 Контейнер [mihomo](https://github.com/vanes32/mihomo/pkgs/container/mihomo%2Fmihomo). Настраивается через [конфиг-файл](https://wiki.metacubex.one/en/config/)
+### [ :bookmark: Пример использования контейнера](https://github.com/vanes32/mihomo/wiki/mihomo)
 #
 
-## 2.📦 Контейнер [mihomo_env](https://github.com/users/vanes32/packages/container/package/mihomo%2Fmihomo_env). Настраивается переменными env
+## 📦 Контейнер [mihomo_env](https://github.com/users/vanes32/packages/container/package/mihomo%2Fmihomo_env). Настраивается переменными env
 
 <details>
 <summary>Особенности</summary>
@@ -45,6 +45,6 @@
 >:bulb: Эмоджи без проблем добавляются через новый winbox
 </details>
 
-### :beginner: [Пример использования контейнера](https://github.com/vanes32/mihomo/wiki/mihomo_env)
+### :bookmark: [Пример использования контейнера](https://github.com/vanes32/mihomo/wiki/mihomo_env)
 #
 ## 4. :scroll: [Скрипты-для-конвертации-списков-MetaCubeX](https://github.com/vanes32/mihomo/wiki/%D0%A1%D0%BA%D1%80%D0%B8%D0%BF%D1%82%D1%8B-%D0%B4%D0%BB%D1%8F-%D0%BA%D0%BE%D0%BD%D0%B2%D0%B5%D1%80%D1%82%D0%B0%D1%86%D0%B8%D0%B8-%D1%81%D0%BF%D0%B8%D1%81%D0%BA%D0%BE%D0%B2-MetaCubeX)
