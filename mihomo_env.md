@@ -7,24 +7,20 @@
 >   - Можно использовать fasttrack, экономит ресурсы.
 >   - Решается "проблема CDN" когда на одном ip адресе очень много доменов.
 
-Отдельный контейнер с Byedpi используется как исходящий прокси.
-
 #
 
 > - :bulb: Пакет containers должен быть установлен и активирован в /system/device-mode. В примере использовался hap ax lite. Версия RouterOS 7.19.4 Mihomo 1.19.12
 > - :bulb: RouterOS сброшена до дефолтной конфигурации (не пустой конфиг).
 
 
-1: Создаём виртуальный интерфейс для контейнера mihomo и byedpi, назначаем адрес и шлюз:
+1: Создаём виртуальный интерфейс для контейнера mihomo, назначаем адрес и шлюз:
 ```
 /interface veth add address=10.10.10.2/24 gateway=10.10.10.1
-/interface veth add address=10.10.10.3/24 gateway=10.10.10.1
 ```
 2: Создаём бридж для контейнеров и добавляем в него виртуальные интерфейсы контейнеров:
 ```
 /interface bridge add name=dockers
 /interface bridge port add bridge=dockers interface=veth1
-/interface bridge port add bridge=dockers interface=veth2
 ```
 3: Назначаем адрес бридж интерфейсу:
 ```
@@ -39,9 +35,8 @@ add key=SUB_LINK1 name=mihomo value=https://xxx
 add key=GROUP name=mihomo value=youtube,telegram
 add key=YOUTUBE_FILTER name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp|BYEDPI"
 add key=GLOBAL_EXCLUDE name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp|BYEDPI"
-add key=BYEDPI_OUT name=mihomo value=10.10.10.3,1080
 add key=TELEGRAM_GEOIP name=mihomo value=telegram
-add key=YOUTUBE_USE name=mihomo value=sub_link1,links,awg,proxies
+add key=YOUTUBE_USE name=mihomo value=sub_link1,links,awg
 ```
 > 💡 `используется регулярное выражение c emoji флага РФ (🇷🇺|warp), новый winbox отлично понимает emoji, старый не понимает`
 
@@ -54,7 +49,6 @@ add dst=/root/.config/mihomo/awg name=awg src=/awg
 ```
 /container
 add envlist=mihomo interface=veth1 logging=yes mounts=awg start-on-boot=yes remote-image=ghcr.io/vanes32/mihomo/mihomo_env:latest
-add interface=veth2 logging=no start-on-boot=yes remote-image=registry-1.docker.io/wiktorbgu/byedpi-mikrotik:latest cmd="-d1 -s3+s -a1" dns=10.10.10.1
 ```
 7: Создадим маршрут перенаправляющий адреса из подсети FAKEIP в контейнер:
 ```
