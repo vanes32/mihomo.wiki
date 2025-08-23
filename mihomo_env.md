@@ -33,8 +33,8 @@ add key=LINK1 name=mihomo value="vless://xxx"
 add key=LINK2 name=mihomo value="vless://xxx"
 add key=SUB_LINK1 name=mihomo value=https://xxx
 add key=GROUP name=mihomo value=youtube,telegram
-add key=YOUTUBE_FILTER name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp|BYEDPI"
-add key=GLOBAL_EXCLUDE name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp|BYEDPI"
+add key=YOUTUBE_FILTER name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp"
+add key=GLOBAL_EXCLUDE name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp"
 add key=TELEGRAM_GEOIP name=mihomo value=telegram
 add key=YOUTUBE_USE name=mihomo value=sub_link1,links,awg
 ```
@@ -64,7 +64,7 @@ add dns-servers=10.10.10.2 name=fakeip verify-doh-cert=no
 ```
 /ip/dns/set cache-size=4096
 ```
-10: Включим DOH на роутере, его будет использовать сам роутер и byedpi-контейнер.
+10: Включим DOH на роутере.
 ```
 /ip/dns/set use-doh-server=https://dns.google/dns-query verify-doh-cert=yes allow-remote-requests=yes
 ```
