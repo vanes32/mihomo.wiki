@@ -1,5 +1,5 @@
 ## 📦 Контейнер [mihomo](https://github.com/vanes32/mihomo/pkgs/container/mihomo%2Fmihomo). Настраивается через [конфиг-файл](https://wiki.metacubex.one/en/config/)
-### [ :bookmark: Пример использования контейнера](https://github.com/vanes32/mihomo/wiki/mihomo)
+### [ 🔖 Пример использования контейнера](https://github.com/vanes32/mihomo/wiki/mihomo)
 #
 
 ## 📦 Контейнер [mihomo_env](https://github.com/users/vanes32/packages/container/package/mihomo%2Fmihomo_env). Настраивается переменными env
