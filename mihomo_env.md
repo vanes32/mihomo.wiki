@@ -36,7 +36,7 @@ add key=GROUP name=mihomo value=youtube,telegram
 add key=YOUTUBE_FILTER name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp"
 add key=GLOBAL_EXCLUDE name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp"
 add key=TELEGRAM_GEOIP name=mihomo value=telegram
-add key=YOUTUBE_USE name=mihomo value=SUB_LINK1,LINKS,AWG
+add key=YOUTUBE_USE name=mihomo value=SUB_LINK1,LINKS
 ```
 > 💡 `используется регулярное выражение c emoji флага РФ (🇷🇺|warp), новый winbox отлично понимает emoji, старый не понимает`
 
@@ -94,14 +94,15 @@ add forward-to=fakeip match-subdomain=yes name=showip.net type=FWD
 
 ```
 /system script
-add dont-require-permissions=no name=geosite source=":local rulesetList {\"youtube\";\"google-deepmind\";\"openai\";\"netf\
-    lix\";\"intel\";\"tmdb\";\"meta\";\"x\";\"telegram\";\"discord\"}\r\
+add dont-require-permissions=no name=geosite policy=ftp,reboot,read,write,policy,test,password,sniff,sensitive,romon source=":local \
+    rulesetList {\"youtube\";\"google-deepmind\";\"openai\";\"netflix\";\"intel\";\"tmdb\";\"meta\";\"x\";\"telegram\";\"discord\"}\r\
     \n:local addressList \"\"\r\
     \n:global forwardTo \"fakeip\"\r\
     \n\r\
     \n:local processRuleset do={\r\
     \n    :global forwardTo\r\
     \n    :local ruleset \$1\r\
+    \n    :local addressList \$2\r\
     \n\r\
     \n    :local oldEntries [/ip dns static find where comment=\$ruleset]\r\
     \n    :if ([:len \$oldEntries] > 0) do={\r\
@@ -141,9 +142,10 @@ add dont-require-permissions=no name=geosite source=":local rulesetList {\"youtu
     \n\r\
     \n                    :if ([:len \$domainName] > 0) do={\r\
     \n                        :if ([:len [/ip dns static find where name=\$domainName]] = 0) do={\r\
-    \n                            /ip dns static add address-list=\$addressList forward-to=\$forwardTo match-subdomain=\$matchSubdomain name=\$domainName type=FWD comment=\$ruleset\r\
+    \n                            /ip dns static add address-list=\$addressList forward-to=\$forwardTo match-subdomain=\$matchSubdomain name=\$d\
+    omainName type=FWD comment=\$ruleset\r\
     \n                        } else={\r\
-    \n                            :log info (\"[SKIP] \?\?\?\?\?\?\?\?: \" . \$domainName)\r\
+    \n                            :log info (\"[SKIP] duplicate: \" . \$domainName)\r\
     \n                        }\r\
     \n                    }\r\
     \n                }\r\
@@ -173,7 +175,8 @@ add dont-require-permissions=no name=geosite source=":local rulesetList {\"youtu
     \n\r\
     \n        :if ([:len \$domainName] > 0) do={\r\
     \n            :if ([:len [/ip dns static find where name=\$domainName]] = 0) do={\r\
-    \n                /ip dns static add address-list=\$addressList forward-to=\$forwardTo match-subdomain=\$matchSubdomain name=\$domainName type=FWD comment=\$ruleset\r\
+    \n                /ip dns static add address-list=\$addressList forward-to=\$forwardTo match-subdomain=\$matchSubdomain name=\$domainName ty\
+    pe=FWD comment=\$ruleset\r\
     \n            } else={\r\
     \n                :log info (\"[SKIP] duplicate: \" . \$domainName)\r\
     \n            }\r\
@@ -184,7 +187,7 @@ add dont-require-permissions=no name=geosite source=":local rulesetList {\"youtu
     \n}\r\
     \n\r\
     \n:foreach r in=\$rulesetList do={\r\
-    \n    \$processRuleset \$r\r\
+    \n    \$processRuleset \$r \$addressList\r\
     \n}"
 ```
 </details>
