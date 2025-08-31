@@ -276,20 +276,12 @@ rules:
 
 # Discord
   - GEOSITE,discord,Discord
-  - AND,((RULE-SET,discord_voice),(NETWORK,UDP),(DST-PORT,50000-50050)),Discord
 
 # Telegram
   - OR,((GEOIP,telegram),(GEOSITE,telegram)),telegram
 
 # Cloudflare
   - GEOIP,cloudflare,cloudflare
-
-rule-providers:
-  discord_voice:
-    type: http
-    behavior: classical
-    format: text
-    url: "https://iplist.opencck.org/?format=clashx&data=cidr4&site=discord.gg"
 ```
 </details>
 
@@ -301,9 +293,9 @@ rule-providers:
 После добавления такого правила ECH перестаёт работать. Автор методики @Medium_csgo
 
 
-# Discord/Cloudflare/Telegram и прочие сервисы которые работают по ip адресам.
+# Cloudflare/Telegram и прочие сервисы которые работают по ip адресам.
 
-Так как fakeip-роутинг работает только с доменами иногда требуется перенаправить ip адреса или целые подсети в mihomo, например для discord и telegram. Для этого:
+Так как fakeip-роутинг работает только с доменами иногда требуется перенаправить ip адреса или целые подсети в mihomo, например для telegram. Для этого:
 1. Cоздадим отдельную таблицу маршрутизации:
 ```
 /routing/table/add name=to_mihomo fib
@@ -319,31 +311,7 @@ add action=mark-routing chain=prerouting connection-mark=to_mihomo in-interface-
 ```
 4. Добавим маршрут для промаркированного трафика.
 ```
-/ip/route/add dst-address=0.0.0.0/0 routing-table=to_mihomo gateway=10.10.10.2 comment="discord voice to mihomo"
-```
-
-# Голосовые вызовы Discord:
-
-1. Создадим скрипт, который будет скачивать адреслист с подсетями дискорда с сервиса https://iplist.opencck.org/:
-```
-/system script
-add dont-require-permissions=no name=discord_voice owner=vanes policy=ftp,reboot,read,write,policy,test,password,sniff,sensitive,romon source=\
-    "/tool/fetch mode=https url=\"https://iplist.opencck.org/\?format=mikrotik&data=cidr4&site=discord.gg\" dst-path=/tmp1/discord_voice.rsc;\r\
-    \nimport /tmp1/discord_voice.rsc"
-```
-2. Выполним скрипт, он создаст адрес лист discord_cidr4 с голосовыми подсетями дискорда:
-```
-/system/script/run discord_voice
-```
-3. Создадим планировщик который будет раз в день обновлять список:
-```
-/system scheduler
-add interval=1d name=discord_voice on-event=discord_voice policy=ftp,reboot,read,write,policy,test,password,sniff,sensitive,romon start-time=startup
-```
-4: Маркируем udp соединения на определённых портах к голосовым подсетям дискорда:
-```
-/ip firewall mangle
-add action=mark-connection chain=prerouting comment="discord voice to mihomo" connection-mark=no-mark dst-address-list=discord_cidr4 dst-port=50000-50050 in-interface-list=LAN new-connection-mark=to_mihomo protocol=udp place-before=[find action=mark-routing]
+/ip/route/add dst-address=0.0.0.0/0 routing-table=to_mihomo gateway=10.10.10.2 comment="to mihomo"
 ```
 
 # Cloudflare
