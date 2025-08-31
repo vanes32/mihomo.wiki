@@ -77,7 +77,7 @@ profile:
   store-fake-ip: false
 external-controller: 0.0.0.0:9090
 external-ui: ui
-external-ui-url: "https://github.com/MetaCubeX/Yacd-meta/archive/refs/heads/gh-pages.zip" # Get from GitHub Pages branch
+external-ui-url: "https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip" # Get from GitHub Pages branch
 ipv6: false
 unified-delay: true
 
@@ -111,26 +111,36 @@ proxies:
     port: 1080 # socks5 порт
     udp: true
   
-  # - name: "warp" # AWG интерфейс до warp (Для примера)
-  #   type: wireguard
-  #   private-key: xxxx
-  #   server: engage.cloudflareclient.com
-  #   port: 2408
-  #   ip: 172.16.0.2/32
-  #   mtu: 1280
-  #   public-key: xxxx
-  #   allowed-ips: ['0.0.0.0/0']
-  #   udp: true
-  #   amnezia-wg-option:
-  #       jc: 5
-  #       jmin: 500
-  #       jmax: 501
-  #     # s1: 30
-  #     # s2: 40
-  #     # h1: 123456
-  #     # h2: 67543
-  #     # h4: 32345
-  #     # h3: 123123
+  - name: "warp" # AWG интерфейс до warp (Для примера)
+    type: wireguard
+    private-key: xxxx
+    server: engage.cloudflareclient.com
+    port: 2408
+    ip: 172.16.0.2/32
+    mtu: 1280
+    public-key: xxxx
+    allowed-ips: ['0.0.0.0/0']
+    udp: true
+    amnezia-wg-option:
+      jc: 5
+      jmin: 500
+      jmax: 501
+      # s1: 30
+      # s2: 40
+      # h1: 123456
+      # h2: 67543
+      # h4: 32345
+      # h3: 123123
+      # # AmneziaWG v1.5
+      # i1: <b 0xf6ab3267fa><c><b 0xf6ab><t><r 10><wt 10>
+      # i2: <b 0xf6ab3267fa><r 100>
+      # i3: ""
+      # i4: ""
+      # i5: ""
+      # j1: <b 0xffffffff><c><b 0xf6ab><t><r 10>
+      # j2: <c><b 0xf6ab><t><wt 1000>
+      # j3: <t><b 0xf6ab><c><r 10>
+      # itime: 60
 
 proxy-groups:
   - name: GLOBAL
@@ -144,7 +154,7 @@ proxy-groups:
     type: select
     proxies:
       - GLOBAL
-      # - warp
+      - warp
       - ⛓️‍💥byedpi
       - DIRECT
     filter: "🇷🇺"
@@ -157,7 +167,7 @@ proxy-groups:
     proxies:
       - GLOBAL
       - ⛓️‍💥byedpi
-      # - warp
+      - warp
       - DIRECT
 
 
@@ -166,7 +176,7 @@ proxy-groups:
     proxies:
       - DIRECT
       - ⛓️‍💥byedpi
-      # - warp
+      - warp
       - GLOBAL
 
   - name: telegram
@@ -175,13 +185,13 @@ proxy-groups:
       - DIRECT
       - GLOBAL
       - ⛓️‍💥byedpi
-      # - warp
+      - warp
 
   - name: quic # Блокируем или пропускаем quic
     type: select
     proxies:
+      - REJECT-DROP
       - PASS
-      - REJECT
 
 dns:
   enable: true
@@ -244,33 +254,6 @@ rules:
 # QUIC
   - AND,((NETWORK,udp),(DST-PORT,443)),quic
 
-# Отдельные домены
-  - DOMAIN-SUFFIX,2ip.io,GLOBAL
-  - DOMAIN-SUFFIX,browserleaks.com,GLOBAL
-  - DOMAIN-SUFFIX,kinozal.tv,GLOBAL
-  - DOMAIN-SUFFIX,rutracker.org,GLOBAL
-  - DOMAIN-SUFFIX,rutracker.cc,GLOBAL
-  - DOMAIN-SUFFIX,nnmclub.to,GLOBAL
-  - DOMAIN-SUFFIX,rutor.org,GLOBAL
-  - DOMAIN-SUFFIX,ntc.party,GLOBAL
-  - DOMAIN-SUFFIX,remna.st,GLOBAL
-  - DOMAIN-SUFFIX,servarr.com,GLOBAL
-  - DOMAIN-SUFFIX,prowlarr.com,GLOBAL
-  - DOMAIN-SUFFIX,clamav.net,GLOBAL
-  - DOMAIN-SUFFIX,strava.com,GLOBAL
-  - DOMAIN-SUFFIX,veeam.com,GLOBAL
-
-# Рулсэты
-  - GEOSITE,tmdb,GLOBAL
-  - GEOSITE,medium,GLOBAL
-  - GEOSITE,intel,GLOBAL
-  - GEOSITE,netflix,GLOBAL
-  - GEOSITE,openai,GLOBAL
-  - GEOSITE,google-deepmind,GLOBAL
-  - GEOSITE,x,GLOBAL
-  - GEOSITE,facebook,GLOBAL
-  - GEOSITE,instagram,GLOBAL
-
 # Youtube
   - GEOSITE,youtube,YouTube
 
@@ -282,6 +265,8 @@ rules:
 
 # Cloudflare
   - GEOIP,cloudflare,cloudflare
+
+  - IN-NAME,tun-in,GLOBAL
 ```
 </details>
 
