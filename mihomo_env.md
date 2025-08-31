@@ -48,7 +48,7 @@ add dst=/root/.config/mihomo/awg name=awg src=/awg
 6: Создаём контейнеры:
 ```
 /container
-add envlist=mihomo interface=veth1 logging=yes mounts=awg start-on-boot=yes remote-image=ghcr.io/vanes32/mihomo/mihomo_env:latest
+add envlist=mihomo interface=veth1 dns=10.10.10.1 logging=yes mounts=awg start-on-boot=yes remote-image=ghcr.io/vanes32/mihomo/mihomo_env:latest
 ```
 7: Создадим маршрут перенаправляющий адреса из подсети FAKEIP в контейнер:
 ```
