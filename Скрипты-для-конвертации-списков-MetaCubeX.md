@@ -4,13 +4,14 @@
 <summary> 📜 Скрипт Geosite</summary>
 
 ```
-:local rulesetList {"youtube";"google-deepmind"}
-:local addressList ""
-:global forwardTo "fakeip"
+:local rulesetList {"youtube";"google-deepmind";"openai";"netflix";"intel";"tmdb";"meta";"x";"telegram";"discord"}
+:local addressList "to_vps"
+:global forwardTo "localhost"
 
 :local processRuleset do={
     :global forwardTo
     :local ruleset $1
+    :local addressList $2
 
     :local oldEntries [/ip dns static find where comment=$ruleset]
     :if ([:len $oldEntries] > 0) do={
@@ -52,7 +53,7 @@
                         :if ([:len [/ip dns static find where name=$domainName]] = 0) do={
                             /ip dns static add address-list=$addressList forward-to=$forwardTo match-subdomain=$matchSubdomain name=$domainName type=FWD comment=$ruleset
                         } else={
-                            :log info ("[SKIP] Дубликат: " . $domainName)
+                            :log info ("[SKIP] duplicate: " . $domainName)
                         }
                     }
                 }
@@ -93,7 +94,7 @@
 }
 
 :foreach r in=$rulesetList do={
-    $processRuleset $r
+    $processRuleset $r $addressList
 }
 ```
 </details>
