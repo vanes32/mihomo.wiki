@@ -211,7 +211,7 @@ add interval=7d name=geosite on-event=geosite start-time=startup
 
 # Сервисы которые работают по ip адресам.
 
-Так как fakeip-роутинг работает только с доменами иногда требуется перенаправить ip адреса или целые подсети в mihomo, например для discord и telegram. Для этого:
+Так как fakeip-роутинг работает только с доменами иногда требуется перенаправить ip адреса или целые подсети в mihomo, например для telegram. Для этого:
 
 1: Cоздадим отдельную таблицу маршрутизации:
 ```
@@ -228,39 +228,8 @@ add action=mark-routing chain=prerouting connection-mark=to_mihomo in-interface-
 ```
 4: Добавим маршрут для промаркированного трафика.
 ```
-/ip/route/add dst-address=0.0.0.0/0 routing-table=to_mihomo gateway=10.10.10.2 comment="discord voice to mihomo"
+/ip/route/add dst-address=0.0.0.0/0 routing-table=to_mihomo gateway=10.10.10.2 comment="to mihomo"
 ```
-
-# Голосовые вызовы Discord:
-
-> 💡Cкрипт, будет скачивать адреслист с подсетями дискорда с сервиса https://iplist.opencck.org/:
-
-<details>
-<summary>📜 Скрипт</summary> 
-
-```
-/system script
-add dont-require-permissions=no name=discord_voice source=\
-    "/tool/fetch mode=https url=\"https://iplist.opencck.org/\?format=mikrotik&data=cidr4&site=discord.gg\" dst-path=/tmp1/discord_voice.rsc;\r\
-    \nimport /tmp1/discord_voice.rsc"
-```
-</details>
-
-1: Выполним скрипт, он создаст адрес лист discord_cidr4 с голосовыми подсетями дискорда:
-```
-/system/script/run discord_voice
-```
-2: Создадим планировщик который будет раз в день обновлять список:
-```
-/system scheduler
-add interval=1d name=discord_voice on-event=discord_voice policy=ftp,reboot,read,write,policy,test,password,sniff,sensitive,romon start-time=startup
-```
-3: Маркируем udp соединения на определённых портах к голосовым подсетям дискорда:
-```
-/ip firewall mangle
-add action=mark-connection chain=prerouting comment="discord voice to mihomo" connection-mark=no-mark dst-address-list=discord_cidr4 dst-port=50000-50050 in-interface-list=LAN new-connection-mark=to_mihomo protocol=udp place-before=[find action=mark-routing]
-```
-
 # Telegram
 > 💡Скрипт скачивает с гитхаба нужные рулсэты ip-адресов и конвертирует в адрес-листы. Название нужных рулсэтов выбираем по ссылке https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo/geoip и вставляем в переменную "rulesetList" скрипта. В примере все подсети telegram.
 
