@@ -9,7 +9,7 @@
 
 #
 
-> - :bulb: Пакет containers должен быть установлен и активирован в /system/device-mode. В примере использовался hap ax lite. Версия RouterOS 7.19.4 Mihomo 1.19.12
+> - :bulb: Пакет containers должен быть установлен и активирован в /system/device-mode. В примере использовался hap ax lite. Версия RouterOS 7.19.4 Mihomo 1.19.13
 > - :bulb: RouterOS сброшена до дефолтной конфигурации (не пустой конфиг).
 
 
