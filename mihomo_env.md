@@ -36,7 +36,7 @@ add key=GROUP name=mihomo value=youtube,telegram
 add key=YOUTUBE_FILTER name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp"
 add key=GLOBAL_EXCLUDE name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp"
 add key=TELEGRAM_GEOIP name=mihomo value=telegram
-add key=YOUTUBE_USE name=mihomo value=sub_link1,links,awg
+add key=YOUTUBE_USE name=mihomo value=SUB_LINK1,LINKS,AWG
 ```
 > 💡 `используется регулярное выражение c emoji флага РФ (🇷🇺|warp), новый winbox отлично понимает emoji, старый не понимает`
 
