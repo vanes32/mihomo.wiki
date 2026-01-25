@@ -29,26 +29,26 @@
 4: Создаём переменные с ссылками на прокси/подписки:
 ```
 /container envs
-add key=LINK1 name=mihomo value="vless://xxx"
-add key=LINK2 name=mihomo value="vless://xxx"
-add key=SUB_LINK1 name=mihomo value=https://xxx
-add key=GROUP name=mihomo value=youtube,telegram
-add key=YOUTUBE_FILTER name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp"
-add key=GLOBAL_EXCLUDE name=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp"
-add key=TELEGRAM_GEOIP name=mihomo value=telegram
-add key=YOUTUBE_USE name=mihomo value=SUB_LINK1,LINKS
+add key=LINK1 list=mihomo value="vless://xxx"
+add key=LINK2 list=mihomo value="vless://xxx"
+add key=SUB_LINK1 list=mihomo value=https://xxx
+add key=GROUP list=mihomo value=youtube,telegram
+add key=YOUTUBE_FILTER list=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp"
+add key=GLOBAL_EXCLUDE list=mihomo value="\F0\9F\87\B7\F0\9F\87\BA|warp"
+add key=TELEGRAM_GEOIP list=mihomo value=telegram
+add key=YOUTUBE_USE list=mihomo value=SUB_LINK1,LINKS
 ```
 > 💡 `используется регулярное выражение c emoji флага РФ (🇷🇺|warp), новый winbox отлично понимает emoji, старый не понимает`
 
 5: создаём маунт для конфига AWG: (если требуется добавить AWG в список прокси, то следует поместить конфиг AWG в директорию /awg самого роутера и контейнер сам добавит AWG в список прокси.)
 ```
 /container mounts
-add dst=/root/.config/mihomo/awg name=awg src=/awg
+add dst=/root/.config/mihomo/awg list=awg src=/awg
 ```
 6: Создаём контейнеры:
 ```
 /container
-add envlist=mihomo interface=veth1 dns=10.10.10.1 logging=yes mounts=awg start-on-boot=yes remote-image=ghcr.io/vanes32/mihomo/mihomo_env:latest
+add envlist=mihomo interface=veth1 dns=10.10.10.1 logging=yes mountlists=awg start-on-boot=yes remote-image=ghcr.io/vanes32/mihomo/mihomo_env:latest
 ```
 7: Создадим маршрут перенаправляющий адреса из подсети FAKEIP в контейнер:
 ```
@@ -70,7 +70,7 @@ add dns-servers=10.10.10.2 name=fakeip verify-doh-cert=no
 ```
 Разрешим использовать встроенные сертификаты
 ```
-/certificate/settings/set builtin-trust-anchors=trusted
+/certificate/settings/set builtin-trust-store=all
 ```
 11: Разрешим контейнерам доступ к dns самого роутера
 ```
@@ -201,13 +201,6 @@ add dont-require-permissions=no name=geosite policy=ftp,reboot,read,write,policy
 /system scheduler
 add interval=7d name=geosite on-event=geosite start-time=startup
 ```
-
-# Encrypted Client Hello (ECH)
-Иногда сайты с включенной технологией ECH перестают открываться, но если отключить/сломать эту технологию, то сайты начинают работать. К сожалению mihomo не умеет фильтровать dns запросы по типу записей (или я не понял как это делается). Эта технология работает через dns запросы и файрвол routeros может такие запросы ловить и дропать.
-```
-/ip/firewall/filter/add action=drop chain=input comment="drop dns type65" content="\00A\00\01" disabled=no dst-address=192.168.88.1 dst-port=53 in-interface-list=LAN protocol=udp place-before=[find comment="defconf: drop all not coming from LAN"]
-```
-После добавления такого правила ECH перестаёт работать. Автор методики @Medium_csgo
 
 # Сервисы которые работают по ip адресам.
 
